@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Operación Equilibrio - Academia de Navegación Biológica</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: #0b132b; color: #fff; padding: 20px; text-align: center;
+      margin: 0; min-height: 100vh;
+    }
+    .container {
+      max-width: 600px; background: #1c2541; padding: 30px;
+      border-radius: 15px; box-shadow: 0 8px 16px rgba(0,0,0,.5);
+      margin: 40px auto; border: 2px solid #48cae4;
+    }
+    h1 { color: #48cae4; margin: 0 0 8px; text-transform: uppercase; font-size: 24px; }
+    .sub { color: #b8c2d8; font-size: 14px; margin-bottom: 25px; }
+    .question {
+      font-size: 18px; margin-bottom: 20px; text-align: left;
+      background: #3a506b; padding: 15px; border-radius: 8px; line-height: 1.45;
+    }
+    .btn {
+      display: block; width: 100%; background: #5bc0be; color: #0b132b;
+      padding: 12px; margin: 10px 0; border: 0; border-radius: 6px;
+      cursor: pointer; font-size: 16px; font-weight: bold; transition: .2s;
+      text-align: left;
+    }
+    .btn:hover { background: #6fffe9; transform: scale(1.01); }
+    .btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    .btn:disabled { cursor: default; }
+    .btn.correct { background: #38b000; color: #fff; }
+    .btn.wrong { background: #ff4d6d; color: #fff; }
+    .feedback {
+      margin-top: 15px; background: #3a506b; padding: 15px; border-radius: 8px;
+      text-align: left; font-size: 16px; line-height: 1.45; display: none;
+    }
+    .feedback.show { display: block; }
+    .screen { display: none; }
+    .screen.active { display: block; }
+    .badge {
+      background: #ff4d6d; color: white; padding: 15px; border-radius: 8px;
+      font-weight: bold; font-size: 20px; margin-top: 20px; display: inline-block;
+    }
+    .badge.approved { background: #38b000; }
+    .badge.review { background: #ffaa00; color: #0b132b; }
+    .small-note { color: #b8c2d8; font-size: 13px; margin-top: 18px; }
+    .dialogue {
+      background: #3a506b; padding: 15px; border-radius: 8px; text-align: left;
+      font-size: 16px; line-height: 1.45; margin-bottom: 20px; border-left: 4px solid #48cae4;
+    }
+    .position { color: #6fffe9; font-size: 14px; margin-bottom: 15px; }
+    .text-input {
+      width: 100%; min-height: 110px; background: #3a506b; color: #fff;
+      border: 2px solid #48cae4; border-radius: 8px; padding: 12px;
+      font-size: 15px; font-family: inherit; margin: 10px 0; resize: vertical;
+    }
+    .file-input { color: #b8c2d8; font-size: 14px; margin: 10px 0; width: 100%; }
+    @media (max-width: 480px) {
+      body { padding: 10px; }
+      .container { padding: 22px 18px; margin: 20px auto; }
+      h1 { font-size: 21px; }
+    }
+    .route-map { margin: 14px auto 4px; max-width: 300px; }
+    .route-map svg { width: 100%; height: auto; display: block; }
+    .route-map .torso { fill: none; stroke: #46587a; stroke-width: 2; }
+    .route-map .art { stroke: #46587a; stroke-width: 3; fill: none; stroke-linecap: round; }
+    .route-map .art.on { stroke: #48cae4; stroke-width: 5; }
+    .route-map .org { fill: #1f2a44; stroke: #46587a; stroke-width: 2; }
+    .route-map .org.on { fill: #48cae4; stroke: #48cae4; }
+    .route-map .heart { fill: #ff6b6b; stroke: #ff6b6b; }
+    .route-map .map-label { fill: #8a97b3; font-size: 11px; }
+    .route-map .map-label.on { fill: #48cae4; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <main>
+    <!-- PANTALLA 1: INICIO -->
+    <section id="screen-intro" class="container screen active">
+      <h1>Academia de Navegación Biológica</h1>
+      <p class="sub" id="intro-rank">Rango actual: Recluta</p>
+      <p>¡Bienvenido, tripulante! Antes de encender los motores de tu nanonave y partir desde el Cuartel General (Corazón), debes demostrar que conoces las fronteras y barreras del organismo.</p>
+      <button class="btn" style="text-align:center" onclick="startQuiz()">Iniciar examen de admisión aleatorio</button>
+      <p class="small-note">Evaluación de 5 preguntas seleccionadas al azar.</p>
+      <button class="btn" style="text-align:center" onclick="showScreen('screen-chapter')">📖 Estudiar mi capítulo</button>
+      <p class="small-note">Carga un capítulo o artículo desde tu computadora y el juego genera preguntas de práctica con tu propio texto. Tu archivo no sale de tu navegador.</p>
+      <p class="small-note" id="progress-note"></p>
+      <p class="small-note" id="weak-topic-note"></p>
+      <button id="btn-weak-topic" class="btn" style="text-align:center; display:none" onclick="practiceWeakestTopic()">Practicar mi tema más flojo</button>
+      <button id="btn-mission2" class="btn" style="text-align:center; display:none" onclick="startMission2Brief()">🩺 Misión 2: El diagnóstico de diabetes</button>
+      <p class="small-note" id="mission2-note"></p>
+      <button id="btn-mission3" class="btn" style="text-align:center; display:none" onclick="startMission3Brief()">💧 Misión 3: Los riñones</button>
+      <p class="small-note" id="mission3-note"></p>
+      <button id="btn-mission4" class="btn" style="text-align:center; display:none" onclick="startMission4Brief()">🫁 Misión 4: Los pulmones</button>
+      <p class="small-note" id="mission4-note"></p>
+    </section>
+
+    <!-- PANTALLA 2: PREGUNTAS -->
+    <section id="screen-quiz" class="container screen">
+      <h1 id="quiz-title">Evaluación de Recluta</h1>
+      <p id="question-counter" class="sub">Pregunta 1 de 5</p>
+      <div class="question" id="question-text">Cargando pregunta...</div>
+      <div id="options-container"></div>
+      <div id="feedback" class="feedback"></div>
+      <button id="btn-continue" class="btn" style="text-align:center; display:none" onclick="nextQuestion()">Continuar</button>
+    </section>
+
+    <!-- PANTALLA 3: RESULTADOS -->
+    <section id="screen-results" class="container screen">
+      <h1>Centro de Control de Vuelo</h1>
+      <p class="sub">Resultado de la evaluación</p>
+      <p id="result-text"></p>
+      <div id="badge-status"></div>
+      <br><br>
+      <button id="btn-next" class="btn" style="text-align:center" onclick="restartOrAdvance()">Continuar</button>
+      <p class="small-note" id="result-note"></p>
+      <div id="practice-share" style="display:none; text-align:left; margin-top:15px">
+        <div class="dialogue">¿Quieres compartir tu banco de preguntas con otros jugadores? Se comparten solo las preguntas, nunca el texto de tu capítulo. Ponle un <b>tema general</b> para clasificarlo: el capítulo 3 de un libro no es el mismo que el de otro.</div>
+        <label class="small-note" for="bank-topic" style="display:block; text-align:left">Tema general</label>
+        <select id="bank-topic" class="text-input" style="min-height:44px" onchange="toggleBankTopicOther()">
+          <option>Corazón</option>
+          <option>Cerebro</option>
+          <option>Pulmones</option>
+          <option>Intestino</option>
+          <option>Riñones</option>
+          <option>Sistema inmune</option>
+          <option value="Otro tema">Otro tema</option>
+        </select>
+        <input id="bank-topic-other" class="text-input" style="min-height:44px; display:none" placeholder="Escribe el tema general, ej. Equilibrio ácido-base">
+        <input id="bank-name" class="text-input" style="min-height:44px" placeholder="Detalle opcional, ej. Arritmias">
+        <button class="btn" style="text-align:center" onclick="saveCurrentBank()">💾 Guardar banco</button>
+        <button class="btn" style="text-align:center" onclick="exportCurrentBank()">📤 Exportar banco (.json)</button>
+        <div id="bank-save-feedback" class="feedback"></div>
+      </div>
+    </section>
+
+    <!-- PANTALLA 4: VENTRÍCULO IZQUIERDO (ASIGNACIÓN DE MISIÓN) -->
+    <section id="screen-ventricle" class="container screen">
+      <h1>Ventrículo Izquierdo</h1>
+      <p class="sub">Centro de mando — Misión 1</p>
+      <div class="dialogue">¡Autorización concedida, recluta! Tu primera misión te espera: en el <b>intestino</b> hay un desequilibrio. <b>Candix</b>, el hongo oportunista, creció de más y el intestino está inflamado. <b>Lacto</b>, nuestra bacteria cooperante, pide ayuda.</div>
+      <p style="text-align:left; line-height:1.5">Tu orden: preséntate en el intestino trazando tu camino por el sistema vascular, eligiendo las arterias correctas. Si te equivocas de camino, darás un rodeo innecesario... y aprenderás la vascularización.</p>
+      <button class="btn" style="text-align:center" onclick="startNav()">Trazar ruta por las arterias</button>
+    </section>
+
+    <!-- PANTALLA 4B: MISIÓN 2 — BRIEFING EN EL VENTRÍCULO -->
+    <section id="screen-mission2-brief" class="container screen">
+      <h1>Ventrículo Izquierdo</h1>
+      <p class="sub">Centro de mando — Misión 2</p>
+      <div class="dialogue">¡Buen trabajo en el intestino, cadete! Nueva misión: en el <b>páncreas</b> llegaron tres pacientes con la glucosa alta y nadie sabe qué tipo de diabetes tiene cada uno. <b>Beta</b>, nuestra célula beta, pide ayuda para diagnosticarlos.</div>
+      <p style="text-align:left; line-height:1.5">Tu orden: preséntate en el páncreas por el sistema vascular. Lee cada caso con atención y elige el diagnóstico correcto. Si te equivocas, el tratamiento no funcionará... y aprenderás por qué.</p>
+      <button class="btn" style="text-align:center" onclick="startNav2()">Trazar ruta por las arterias</button>
+    </section>
+
+    <!-- PANTALLA 4C: MISIÓN 3 — BRIEFING EN EL VENTRÍCULO -->
+    <section id="screen-mission3-brief" class="container screen">
+      <h1>Ventrículo Izquierdo</h1>
+      <p class="sub">Centro de mando — Misión 3</p>
+      <div class="dialogue">¡Buen trabajo con los diagnósticos, explorador! Nueva misión: en los <b>riñones</b> algo falla: la sangre no se filtra bien, se acumulan desechos y el agua se descontrola. <b>Nefro</b>, nuestra nefrona, pide ayuda para restablecer el equilibrio.</div>
+      <p style="text-align:left; line-height:1.5">Tu orden: preséntate en los riñones por el sistema vascular. Aprende qué filtra la nefrona y qué delata a un riñón que falla. Si te equivocas de camino, darás un rodeo innecesario... y aprenderás la vascularización.</p>
+      <button class="btn" style="text-align:center" onclick="startNav3()">Trazar ruta por las arterias</button>
+    </section>
+
+    <!-- PANTALLA 4D: MISIÓN 4 — BRIEFING EN EL VENTRÍCULO -->
+    <section id="screen-mission4-brief" class="container screen">
+      <h1>Ventrículo Izquierdo</h1>
+      <p class="sub">Centro de mando — Misión 4</p>
+      <div class="dialogue">¡Buen trabajo con los riñones, teniente! Nueva misión: en los <b>pulmones</b> algo falla: el aire no entra y sale bien, y la sangre no se oxigena como debe. <b>Alvi</b>, nuestro alvéolo, pide ayuda para restablecer el equilibrio.</div>
+      <p style="text-align:left; line-height:1.5">Tu orden: preséntate en los pulmones por el sistema vascular. Aprende dónde se intercambia el oxígeno y qué pasa cuando las vías respiratorias se estrechan. Si te equivocas de camino, darás un rodeo innecesario... y aprenderás la vascularización.</p>
+      <button class="btn" style="text-align:center" onclick="startNav4()">Trazar ruta por las arterias</button>
+    </section>
+
+    <!-- PANTALLA 5: NAVEGACIÓN VASCULAR -->
+    <section id="screen-nav" class="container screen">
+      <h1>Navegación vascular</h1>
+      <p id="nav-position" class="position">Estás en: Ventrículo izquierdo</p>
+      <div class="question" id="nav-question-text">Cargando ruta...</div>
+      <div id="nav-options-container"></div>
+      <div id="nav-feedback" class="feedback"></div>
+      <button id="btn-nav-continue" class="btn" style="text-align:center; display:none" onclick="navContinue()">Continuar</button>
+    </section>
+
+    <!-- PANTALLA 6: MISIÓN EN EL INTESTINO -->
+    <section id="screen-mission" class="container screen">
+      <h1 id="mission-title">Misión 1: El intestino</h1>
+      <p id="mission-counter" class="sub">Pregunta 1 de 3</p>
+      <div class="dialogue" id="mission-dialogue">¡Hola! Soy <b>Lacto</b>, vivo en el intestino. Candix creció de más y todo se inflamó. Ayúdame a restablecer el equilibrio respondiendo bien.</div>
+      <p class="small-note">Tu ruta recorrida:</p>
+      <div id="mission-route-map" class="route-map"></div>
+      <div class="question" id="mission-question-text">Cargando misión...</div>
+      <div id="mission-options-container"></div>
+      <div id="mission-feedback" class="feedback"></div>
+      <button id="btn-mission-continue" class="btn" style="text-align:center; display:none" onclick="nextMissionQuestion()">Continuar</button>
+    </section>
+
+    <!-- PANTALLA 7: MISIÓN CUMPLIDA -->
+    <section id="screen-mission-complete" class="container screen">
+      <h1>¡Misión cumplida!</h1>
+      <p class="sub" id="mission-complete-sub">El equilibrio del intestino está restablecido</p>
+      <p id="mission-complete-text"></p>
+      <p class="small-note">Tu ruta recorrida:</p>
+      <div id="complete-route-map" class="route-map"></div>
+      <div id="mission-badge"></div>
+      <br><br>
+      <button id="btn-next-mission" class="btn" style="text-align:center; display:none" onclick="startMission2Brief()">🩺 Siguiente misión: El diagnóstico de diabetes</button>
+      <button class="btn" style="text-align:center" onclick="backToIntro()">Volver al cuartel general</button>
+      <p class="small-note" id="mission-complete-note">La siguiente misión estará disponible próximamente.</p>
+    </section>
+    <!-- PANTALLA 8: MODO CAPÍTULO (PRÁCTICA CON TU PROPIO TEXTO) -->
+    <section id="screen-chapter" class="container screen">
+      <h1>Estudia tu capítulo</h1>
+      <p class="sub">Modo práctica — los Salvadores del Equilibrio</p>
+      <p style="text-align:left; line-height:1.5">Elige un capítulo de fisiología o un artículo científico <b>desde tu propia computadora</b>, o pega el texto aquí. El juego leerá tu texto y generará 5 preguntas de práctica con él.</p>
+      <p class="small-note">🔒 Tu archivo se lee solo en tu navegador. Nada se sube a internet ni se guarda.</p>
+      <input id="chapter-file" class="file-input" type="file" accept=".txt,.md,text/plain">
+      <textarea id="chapter-text" class="text-input" placeholder="O pega aquí el texto de tu capítulo o artículo..."></textarea>
+      <button class="btn" style="text-align:center" onclick="startChapterPractice()">Generar preguntas de práctica</button>
+      <button class="btn" style="text-align:center" onclick="backToIntro()">Volver al cuartel general</button>
+      <div id="chapter-error" class="feedback"></div>
+      <div style="text-align:left; margin-top:10px">
+        <h2 style="color:#48cae4; font-size:18px; margin: 15px 0 5px">Mis bancos guardados</h2>
+        <div id="banks-list"></div>
+        <p class="small-note">Importar un banco que te compartieron:</p>
+        <input id="bank-import-file" class="file-input" type="file" accept=".json,application/json" onchange="importBankFile(this)">
+        <div id="bank-import-feedback" class="feedback"></div>
+      </div>
+      <p class="small-note">¿Quieres preguntas de examen hechas a mano con tu capítulo? Mándaselo a Sunny y las sumo al banco de preguntas del juego.</p>
+    </section>
+    <!-- PANTALLA 9: REPASAR BANCO (EL JUEGO PROPONE, TÚ DECIDES) -->
+    <section id="screen-review" class="container screen">
+      <h1>Repasar banco</h1>
+      <p class="sub" id="review-bank-name"></p>
+      <div style="text-align:left">
+        <label class="small-note" for="review-topic" style="display:block; text-align:left">Tema general</label>
+        <select id="review-topic" class="text-input" style="min-height:44px" onchange="changeReviewTopic()"></select>
+        <input id="review-topic-other" class="text-input" style="min-height:44px; display:none" placeholder="Escribe el tema general" onchange="applyReviewCustomTopic()">
+      </div>
+      <div id="review-merge"></div>
+      <div id="review-list"></div>
+      <div id="review-feedback" class="feedback"></div>
+      <button class="btn" style="text-align:center" onclick="backToIntro()">Volver al cuartel general</button>
+      <p class="small-note">Los cambios se guardan automáticamente. El juego propone, tú decides.</p>
+    </section>
+  </main>
+
+  <script>
+    // Banco general con 12 preguntas biológicas.
+    const questionBank = [
+      { q: "¿Cuál es una de las principales funciones de la piel?", options: ["Transportar oxígeno", "Actuar como barrera protectora", "Producir glóbulos rojos"], correct: 1 },
+      { q: "¿Qué mecanismo ayuda a retirar partículas de las vías respiratorias?", options: ["La producción de insulina", "La filtración renal", "El movimiento de los cilios y el moco"], correct: 2 },
+      { q: "¿Todos los microorganismos entran al cuerpo por falta de higiene?", options: ["Sí, siempre", "No, existen diversas vías de transmisión (vectores, respiratoria, etc.)", "Solamente por los alimentos"], correct: 1 },
+      { q: "¿Qué componente de la sangre se encarga principalmente de combatir las infecciones?", options: ["Los glóbulos rojos", "Las plaquetas", "Los glóbulos blancos (leucocitos)"], correct: 2 },
+      { q: "¿Cuál es el órgano muscular encargado de bombear la sangre a todo el organismo?", options: ["El cerebro", "El corazón", "Los pulmones"], correct: 1 },
+      { q: "¿Qué barrera química del estómago destruye a la mayoría de los patógenos ingeridos?", options: ["Los jugos gástricos altamente ácidos", "La bilis hepática", "La saliva"], correct: 0 },
+      { q: "¿Qué tipo de conductos llevan la sangre oxigenada DESDE el corazón hacia los tejidos?", options: ["Las venas", "Las arterias", "Los vasos linfáticos"], correct: 1 },
+      { q: "¿Cómo se le llama a la sustancia que produce el cuerpo para neutralizar patógenos específicos?", options: ["Hormonas", "Anticuerpos", "Plaquetas"], correct: 1 },
+      { q: "¿Cuál es la función principal de los glóbulos rojos (eritrocitos)?", options: ["Coagular la sangre", "Transportar oxígeno y dióxido de carbono", "Eliminar toxinas"], correct: 1 },
+      { q: "¿Qué estructura impide que la sangre regrese en la dirección equivocada dentro del corazón?", options: ["Las válvulas cardíacas", "Las paredes capilares", "Los cilios"], correct: 0 },
+      { q: "¿Qué líquido biológico lubrica los ojos y contiene enzimas protectoras (lisozimas)?", options: ["El plasma sanguíneo", "Las lágrimas", "El moco gástrico"], correct: 1 },
+      { q: "¿Cuál es la arteria principal que sale del ventrículo izquierdo para distribuir sangre al cuerpo?", options: ["La arteria pulmonar", "La arteria aorta", "La vena cava superior"], correct: 1 }
+    ];
+
+    let activeQuestions = [];
+    let currentQuestionIndex = 0;
+    let score = 0;
+    const TOTAL_QUESTIONS_PER_ROUND = 5;
+
+    // Progreso: rangos, experiencia y guardado local.
+    const RANKS = ["Recluta", "Cadete corporal", "Explorador celular", "Teniente orgánico", "Capitán fisiológico", "General de sistemas"];
+    const XP_PER_MISSION = 100;
+    let xp = 0;
+    let missionsCompleted = 0;
+
+    function loadProgress() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("oe_save") || "null");
+        if (saved) {
+          xp = saved.xp || 0;
+          missionsCompleted = saved.missionsCompleted || 0;
+        }
+      } catch (e) { /* sin guardado disponible */ }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem("oe_save", JSON.stringify({ xp, missionsCompleted }));
+      } catch (e) { /* sin guardado disponible */ }
+    }
+
+    function currentRank() {
+      return RANKS[Math.min(Math.floor(xp / XP_PER_MISSION), RANKS.length - 1)];
+    }
+
+    // ---- El juego aprende: estadísticas por pregunta y por tema ----
+    // Todo local (localStorage). Las estadísticas viajan dentro del banco exportado.
+    const TOPICS = ["Corazón", "Cerebro", "Pulmones", "Intestino", "Riñones", "Sistema inmune"];
+    let stats = { questions: {}, topics: {} };
+    let currentPracticeTopic = null;
+
+    function loadStats() {
+      try {
+        const raw = JSON.parse(localStorage.getItem("oe_stats") || "null");
+        if (raw && typeof raw === "object") stats = { questions: raw.questions || {}, topics: raw.topics || {} };
+      } catch (e) { /* sin estadísticas */ }
+    }
+
+    function saveStats() {
+      try { localStorage.setItem("oe_stats", JSON.stringify(stats)); } catch (e) { /* sin guardado */ }
+    }
+
+    function qid(text) {
+      let h = 0;
+      for (let i = 0; i < text.length; i++) { h = ((h << 5) - h + text.charCodeAt(i)) | 0; }
+      return "q" + Math.abs(h).toString(36);
+    }
+
+    function recordAnswer(question, isCorrect, topic) {
+      const qs = stats.questions[qid(question.q)] || (stats.questions[qid(question.q)] = { asked: 0, correct: 0 });
+      qs.asked++;
+      if (isCorrect) qs.correct++;
+      if (topic) {
+        const ts = stats.topics[topic] || (stats.topics[topic] = { asked: 0, correct: 0 });
+        ts.asked++;
+        if (isCorrect) ts.correct++;
+      }
+      saveStats();
+    }
+
+    function qStats(question) {
+      return stats.questions[qid(question.q)] || { asked: 0, correct: 0 };
+    }
+
+    function weakestTopic() {
+      let worst = null;
+      Object.keys(stats.topics).forEach(t => {
+        const s = stats.topics[t];
+        if (s.asked >= 3) {
+          const rate = s.correct / s.asked;
+          if (!worst || rate < worst.rate) worst = { topic: t, rate, asked: s.asked, correct: s.correct };
+        }
+      });
+      return worst;
+    }
+
+    function practiceWeakestTopic() {
+      const weak = weakestTopic();
+      if (!weak) return;
+      const bank = savedBanks.find(b => (b.topic || b.name) === weak.topic);
+      if (bank) playSavedBank(bank.id);
+    }
+
+    // ---- Bancos de preguntas guardados y compartidos ----
+    // Se comparten solo las preguntas (con su explicación breve), nunca el texto del capítulo.
+    const BANKS_KEY = "oe_banks";
+    let savedBanks = [];
+    let lastPracticeQuestions = [];
+
+    // Bancos creados por Sunny a partir de los textos del jugador (modo 2):
+    // se siembran una sola vez en el guardado local y luego viven como cualquier banco.
+    const BUILTIN_BANKS = [
+      {
+        id: "builtin-diabetes-gpc-718",
+        topic: "Diabetes",
+        name: "Diabetes tipo 2 — GPC IMSS-718",
+        createdAt: "2026-11-13",
+        questions: [
+          { q: "Según la Guía de Práctica Clínica IMSS-718, ¿qué caracteriza a la Diabetes Mellitus tipo 2?", options: ["Concentraciones elevadas de glucosa en sangre por deficiencia parcial en la producción o acción de la insulina", "Ausencia total de insulina desde el nacimiento", "Glucosa baja en sangre por exceso de insulina"], correct: 0, explain: "La guía la define así: glucosa alta por deficiencia parcial en la producción o acción de la insulina." },
+          { q: "¿Qué valores definen la glucosa anormal de ayuno?", options: ["De 100 a menos de 126 mg/dL", "126 mg/dL o más", "Menos de 100 mg/dL"], correct: 0, explain: "Glucosa en ayuno ≥100 mg/dL pero <126 mg/dL; 126 o más ya es diabetes." },
+          { q: "¿Cómo se define la intolerancia a la glucosa?", options: ["Glucosa ≥140 y <200 mg/dL a las 2 horas de una carga de 75 g de glucosa", "Glucosa ≥200 mg/dL a las 2 horas de una carga de 75 g de glucosa", "Glucosa menor de 140 mg/dL en ayuno"], correct: 0, explain: "Tras 75 g de glucosa en agua: ≥140 y <200 mg/dL a las 2 horas." },
+          { q: "¿Cuál es la dosis máxima de metformina según la guía?", options: ["2550 mg al día", "850 mg al día", "500 mg al día"], correct: 0, explain: "Metformina: inicio 500–850 mg, máximo 2550 mg. Sus efectos adversos incluyen molestias gastrointestinales y acidosis láctica." },
+          { q: "¿Por qué la dosis de insulina basal no es igual para todos los pacientes con diabetes tipo 2?", options: ["Porque cada paciente responde diferente a la insulina", "Porque la dosis depende solo de la edad del paciente", "Porque la insulina basal no se puede ajustar"], correct: 0, explain: "La guía da una tabla de ajuste semanal según el promedio de glucosa en ayunas, pero es solo una referencia: la respuesta a la insulina varía de un paciente a otro, por eso la dosis se individualiza y se ajusta poco a poco." },
+          { q: "¿Qué insulina de acción larga NO tiene pico máximo?", options: ["Glargina", "NPH (intermedia)", "Regular (rápida)"], correct: 0, explain: "Glargina: inicio 2–4 h, sin pico, duración 20–24 h. La NPH tiene pico de 4–10 h." },
+          { q: "En la exploración del pie con monofilamento, ¿qué debe decir el paciente cuando siente el toque?", options: ["«Sí» cuando siente el toque en su pie", "«Me duele» cuando siente el toque", "Nada, el médico pregunta si siente algo"], correct: 0, explain: "Se le pide decir «Sí» cuando siente. La guía advierte: NO preguntar «¿está sintiendo esto?»." },
+          { q: "Según las metas de control metabólico (ADA 2011), ¿cuál es la meta de HbA1c?", options: ["Menor de 7%", "Menor de 6%", "Menor de 8%"], correct: 0, explain: "Meta: HbA1c <7%. También: glucemia basal 70–130 y posprandial <140 mg/dL." },
+          { q: "Según la tabla de índice glucémico de la guía, ¿qué alimento tiene el índice más bajo?", options: ["Nopal (10)", "Piña (158)", "Glucosa (110)"], correct: 0, explain: "Nopal: 10, el más bajo de la tabla. La piña, con 158, es el más alto." },
+          { q: "¿Con qué instrumento se valora la sensibilidad vibratoria para diagnosticar polineuropatía diabética distal?", options: ["Diapasón de 128 Hz", "Monofilamento", "Martillo de reflejos"], correct: 0, explain: "Diapasón de 128 Hz: primero en la mano unos 40 segundos para que el paciente identifique la vibración, luego en el dedo gordo del pie." }
+        ]
+      },
+      {
+        id: "builtin-corazon-exploracion-cardiovascular",
+        topic: "Corazón — Exploración cardiovascular",
+        name: "Exploración cardiovascular — Historia y examen físico",
+        createdAt: "2026-11-29",
+        questions: [
+          { q: "¿Qué marca el primer ruido cardíaco (S1)?", options: ["El final de la sístole", "El inicio de la sístole", "El llenado rápido del ventrículo"], correct: 1, explain: "El S1 marca el inicio de la sístole (cierre de las válvulas mitral y tricúspide); el S2 marca el final de la sístole y el inicio de la diástole." },
+          { q: "Un paciente describe un dolor en el pecho opresivo, como si lo estrangularan, con sensación de quemadura. ¿Qué tipo de dolor es?", options: ["Dolor de la isquemia miocárdica", "Dolor pleurítico", "Dolor por ansiedad"], correct: 0, explain: "El dolor de la isquemia miocárdica es opresivo, estrangulante o quemante; el pleurítico es agudo, punzante, empeora con la inspiración y se alivia sentándose." },
+          { q: "En la enfermedad cardíaca, el edema de tobillos suele ser un signo tardío de ¿qué?", options: ["Enfermedad pulmonar", "Insuficiencia renal aguda", "Insuficiencia cardíaca derecha (insuficiencia cardíaca congestiva)"], correct: 2, explain: "El edema periférico de tobillos, cuando es cardíaco, suele ser un signo tardío de insuficiencia cardíaca congestiva, en concreto de insuficiencia del corazón derecho." },
+          { q: "¿Por qué hay que palpar la carótida de un solo lado a la vez y con presión ligera?", options: ["Porque el pulso carotídeo solo se siente de un lado", "Porque la compresión bilateral puede producir isquemia cerebral y síncope", "Porque así se escucha mejor el soplo"], correct: 1, explain: "La compresión bilateral puede producir isquemia cerebral y síncope; además hay que palpar en la mitad inferior del cuello para no estimular el bulbo carotídeo, que puede causar bradicardia e hipotensión." },
+          { q: "Para escuchar el tercer y cuarto ruido (S3 y S4), ¿qué pieza del estetoscopio usas y cómo?", options: ["El diafragma, presionando con firmeza", "El diafragma, con presión muy ligera", "La campana, con presión muy ligera"], correct: 2, explain: "La campana con presión muy ligera (apenas sellando el aire) deja pasar los sonidos graves: S3, S4 y el retumbo diastólico de la estenosis mitral. El diafragma, presionado con firmeza, es para S1, S2 y los soplos sistólicos." },
+          { q: "¿Por qué las pulsaciones venosas yugulares se estudian por inspección y no por palpación?", options: ["Porque son impulsos de baja presión y no se palpan", "Porque son demasiado rápidas para palparse", "Porque solo se ven con el paciente de pie"], correct: 0, explain: "Las pulsaciones venosas son impulsos de baja presión, por eso no se palpan y se interpretan por inspección, al contrario del pulso arterial carotídeo. Además son más lentas y ondulantes, y cambian mucho con la respiración." },
+          { q: "Un paciente tiene el pulso regular, pero los latidos alternan en altura, uno fuerte y uno débil. ¿Qué sugiere este signo (pulsus alternans)?", options: ["Fibrilación auricular", "Disfunción del ventrículo izquierdo", "Estenosis aórtica grave"], correct: 1, explain: "El pulsus alternans es una alternancia de la fuerza contráctil del ventrículo izquierdo y es un signo muy valioso de disfunción ventricular izquierda; suele acompañarse de un tercer ruido (S3). Hay que pedir al paciente que contenga la respiración para confirmar que la alternancia no depende de la respiración." },
+          { q: "El impulso apical es sostenido (ocupa más de la mitad de la sístole), de 2 a 3 cm, y no está desplazado. ¿Qué sugiere?", options: ["Hipertrofia ventricular izquierda", "Dilatación ventricular izquierda", "Dextrocardia"], correct: 0, explain: "La hipertrofia ventricular izquierda exagera el impulso normal en amplitud y duración: sostenido, no desplazado, de 2 a 3 cm. La dilatación, en cambio, desplaza el ápex hacia abajo y hacia el lado, por debajo del quinto espacio intercostal." },
+          { q: "No logras palpar el pulso pedio dorsal en un adulto joven y sano. ¿Qué dice el capítulo?", options: ["Siempre significa enfermedad arterial oclusiva", "Significa coartación de la aorta", "Está ausente de forma congénita en alrededor del 10% de las personas normales"], correct: 2, explain: "El pulso pedio dorsal a menudo requiere buscarlo y está ausente de forma congénita en aproximadamente el 10% de las personas normales, así que su ausencia por sí sola no diagnostica enfermedad arterial." }
+        ]
+      },
+      {
+        id: "builtin-corazon-auscultacion-cardiaca",
+        topic: "Corazón — Auscultación cardíaca",
+        name: "Auscultación cardíaca — Ruidos cardíacos",
+        createdAt: "2026-12-02",
+        questions: [
+          { q: "¿Qué produce el primer ruido cardíaco (S1, el «lub»)?", options: ["El cierre de las válvulas mitral y tricúspide", "El cierre de las válvulas aórtica y pulmonar", "La contracción de las aurículas", "La apertura de la válvula mitral"], correct: 0, explain: "S1 es el cierre de las válvulas auriculoventriculares (mitral y tricúspide) al inicio de la sístole." },
+          { q: "¿Qué produce el segundo ruido cardíaco (S2, el «dub»)?", options: ["El llenado rápido del ventrículo", "La contracción de las aurículas", "El cierre de las válvulas aórtica y pulmonar", "El cierre de la válvula mitral"], correct: 2, explain: "S2 es el cierre de las válvulas semilunares (aórtica y pulmonar) al final de la sístole." },
+          { q: "¿Dónde se escucha normalmente más fuerte el primer ruido (S1)?", options: ["En el cuello", "En la base del corazón", "En el abdomen", "En el ápex (la punta del corazón)"], correct: 3, explain: "En el ápex (5.º espacio intercostal izquierdo) el S1 es normalmente más fuerte que el S2." },
+          { q: "¿Con qué parte del estetoscopio se escuchan mejor el S1 y el S2?", options: ["Con la campana", "Con el diafragma", "Da igual, se oyen igual con las dos", "Con el tubo, sin pecho"], correct: 1, explain: "S1 y S2 son sonidos agudos y se escuchan mejor con el diafragma. Los sonidos graves (S3 y S4) se buscan con la campana." },
+          { q: "En una persona sana, ¿qué le pasa al segundo ruido (S2) durante la inspiración?", options: ["Se vuelve más grave", "Desaparece por completo", "Se desdobla: el componente aórtico (A2) y el pulmonar (P2) se separan", "Se escucha siempre como un solo ruido"], correct: 2, explain: "Con la inspiración el intervalo A2–P2 se alarga (hasta unos 60 ms) y el S2 se desdobla; en la espiración se vuelve a oír como uno solo en el 90% de las personas." },
+          { q: "Al auscultar, ¿cómo distingues el S1 del S2?", options: ["El ascenso del pulso carotídeo sigue inmediatamente al S1", "El S2 coincide con el pulso carotídeo", "El S1 se oye más fuerte en la base", "No se pueden distinguir sin un fonocardiógrafo"], correct: 0, explain: "El ascenso carotídeo sigue inmediatamente al S1 (y a la onda R del ECG). Además, el S1 es más fuerte en el ápex y el S2 en la base." },
+          { q: "Un S1 muy fuerte (intenso) sugiere...", options: ["Insuficiencia mitral grave", "Estenosis mitral leve/moderada", "Miocardiopatía dilatada", "Estenosis aórtica grave"], correct: 1, explain: "En la estenosis mitral leve o moderada, la válvula aún se mueve y cierra con fuerza, por eso el S1 es intenso. Si la estenosis es grave y la válvula está calcificada, el S1 se apaga." },
+          { q: "Un desdoblamiento del S2 que es amplio y no cambia con la respiración sugiere...", options: ["Comunicación interauricular (CIA)", "Estenosis mitral", "Insuficiencia aórtica", "Bloqueo de rama izquierda"], correct: 0, explain: "En la CIA el desdoblamiento es fijo y amplio en inspiración y espiración. En el bloqueo de rama izquierda el desdoblamiento es paradójico (se estrecha en inspiración)." },
+          { q: "Un tercer ruido cardíaco (S3) en un adulto con insuficiencia cardíaca indica...", options: ["Presión de llenado alta y peor pronóstico", "Que el corazón se está recuperando", "Que la válvula mitral está sana", "Nada: el S3 siempre es normal en adultos"], correct: 0, explain: "En un adulto con insuficiencia cardíaca, el S3 (galope) indica presiones de llenado altas y peor pronóstico. Ojo: en niños y jóvenes el S3 puede ser normal, pero en un adulto con insuficiencia cardíaca es patológico." }
+        ]
+      }
+    ];
+
+    function loadBanks() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(BANKS_KEY) || "[]");
+        savedBanks = Array.isArray(raw) ? raw : [];
+      } catch (e) { savedBanks = []; }
+      let seeded = false;
+      BUILTIN_BANKS.forEach(b => {
+        if (!savedBanks.some(x => x.id === b.id)) {
+          savedBanks.push(JSON.parse(JSON.stringify(b)));
+          seeded = true;
+        }
+      });
+      if (seeded) saveBanks();
+    }
+
+    function saveBanks() {
+      try { localStorage.setItem(BANKS_KEY, JSON.stringify(savedBanks)); } catch (e) { /* sin guardado */ }
+    }
+
+    function bankId() {
+      return "b" + Date.now().toString(36) + Math.floor(Math.random() * 1000);
+    }
+
+    function validBankQuestions(questions) {
+      return Array.isArray(questions) && questions.length >= 3 && questions.every(q =>
+        q && typeof q.q === "string" && Array.isArray(q.options) && q.options.length >= 2 &&
+        Number.isInteger(q.correct) && q.correct >= 0 && q.correct < q.options.length);
+    }
+
+    function cleanBankQuestions(questions) {
+      return questions.map(q => ({ q: q.q, options: [...q.options], correct: q.correct, explain: q.explain || "" }));
+    }
+
+    function exportBankData(bank) {
+      const questions = bank.questions.map(q => {
+        const clean = cleanBankQuestions([q])[0];
+        const s = qStats(q);
+        clean.stats = { asked: s.asked, correct: s.correct };
+        return clean;
+      });
+      return JSON.stringify({ app: "Operación Equilibrio", version: 1, topic: bank.topic || bank.name, name: bank.name, createdAt: bank.createdAt, questions }, null, 2);
+    }
+
+    function downloadBank(bank) {
+      const blob = new Blob([exportBankData(bank)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "banco-" + bank.name.toLowerCase().replace(/[^a-z0-9áéíóúüñ]+/gi, "-").replace(/^-+|-+$/g, "") + ".json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function toggleBankTopicOther() {
+      const sel = document.getElementById("bank-topic");
+      document.getElementById("bank-topic-other").style.display = sel.value === "Otro tema" ? "block" : "none";
+    }
+
+    // El banco se clasifica por un tema general (una región del mapa corporal o un tema propio),
+    // nunca por el número de capítulo: el capítulo 3 de un libro no es el mismo que el de otro.
+    function currentBankTopic() {
+      const sel = document.getElementById("bank-topic");
+      if (sel.value === "Otro tema") {
+        return (document.getElementById("bank-topic-other").value || "").trim() || "Otro tema";
+      }
+      return sel.value;
+    }
+
+    function currentBankName() {
+      const topic = currentBankTopic();
+      const detail = (document.getElementById("bank-name").value || "").trim();
+      return detail ? `${topic} — ${detail}` : topic;
+    }
+
+    function saveCurrentBank() {
+      const topic = currentBankTopic();
+      const name = currentBankName();
+      if (!lastPracticeQuestions.length) return;
+      const bank = { id: bankId(), topic, name, createdAt: new Date().toISOString().slice(0, 10), questions: cleanBankQuestions(lastPracticeQuestions) };
+      savedBanks.push(bank);
+      saveBanks();
+      const fb = document.getElementById("bank-save-feedback");
+      fb.innerHTML = `✅ Banco "${escapeHtml(name)}" guardado con ${bank.questions.length} preguntas. Ya puedes exportarlo y compartirlo.`;
+      fb.classList.add("show");
+      renderBanks();
+    }
+
+    function exportCurrentBank() {
+      const topic = currentBankTopic();
+      const name = currentBankName();
+      if (!lastPracticeQuestions.length) return;
+      downloadBank({ topic, name, createdAt: new Date().toISOString().slice(0, 10), questions: cleanBankQuestions(lastPracticeQuestions) });
+    }
+
+    function playSavedBank(id) {
+      const bank = savedBanks.find(b => b.id === id);
+      if (!bank) return;
+      practiceMode = true;
+      currentPracticeTopic = bank.topic || bank.name;
+      currentQuestionIndex = 0;
+      score = 0;
+      activeQuestions = shuffle(cleanBankQuestions(bank.questions)).slice(0, TOTAL_QUESTIONS_PER_ROUND);
+      lastPracticeQuestions = cleanBankQuestions(bank.questions);
+      document.getElementById("quiz-title").innerText = "Práctica: " + bank.name;
+      showScreen("screen-quiz");
+      loadQuestion();
+    }
+
+    function renderBanks() {
+      const container = document.getElementById("banks-list");
+      if (!container) return;
+      if (!savedBanks.length) {
+        container.innerHTML = '<p class="small-note">Aún no tienes bancos guardados. Completa una práctica y guarda tu banco para compartirlo.</p>';
+        return;
+      }
+      container.innerHTML = "";
+      const sorted = [...savedBanks].sort((a, b) =>
+        (a.topic || a.name).localeCompare(b.topic || b.name, "es") || a.name.localeCompare(b.name, "es"));
+      sorted.forEach(bank => {
+        const row = document.createElement("div");
+        row.className = "dialogue";
+        row.innerHTML = `<b>${escapeHtml(bank.name)}</b><br><span style="color:#b8c2d8;font-size:13px">${escapeHtml(bank.topic || bank.name)} · ${bank.questions.length} preguntas · ${bank.createdAt || ""}</span>`;
+        const btnPlay = document.createElement("button");
+        btnPlay.className = "btn"; btnPlay.innerText = "▶ Practicar";
+        btnPlay.onclick = () => playSavedBank(bank.id);
+        const btnReview = document.createElement("button");
+        btnReview.className = "btn"; btnReview.innerText = "🔍 Repasar";
+        btnReview.onclick = () => openReview(bank.id);
+        const btnExport = document.createElement("button");
+        btnExport.className = "btn"; btnExport.innerText = "📤 Exportar";
+        btnExport.onclick = () => downloadBank(bank);
+        const btnDel = document.createElement("button");
+        btnDel.className = "btn"; btnDel.innerText = "🗑 Eliminar";
+        btnDel.onclick = () => { savedBanks = savedBanks.filter(b => b.id !== bank.id); saveBanks(); renderBanks(); };
+        row.appendChild(btnPlay); row.appendChild(btnReview); row.appendChild(btnExport); row.appendChild(btnDel);
+        container.appendChild(row);
+      });
+    }
+
+    function importBankFile(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      const fb = document.getElementById("bank-import-feedback");
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result || ""));
+          const questions = data.questions || data;
+          if (!validBankQuestions(questions)) throw new Error("bad");
+          const bank = { id: bankId(), topic: String(data.topic || data.name || "Otro tema").slice(0, 80), name: String(data.name || data.topic || "Banco importado").slice(0, 80), createdAt: new Date().toISOString().slice(0, 10), questions: cleanBankQuestions(questions) };
+          // Las estadísticas del banco importado se suman a las locales: el aprendizaje viaja con el banco.
+          questions.forEach(q => {
+            if (q.stats && Number.isInteger(q.stats.asked)) {
+              const s = stats.questions[qid(q.q)] || (stats.questions[qid(q.q)] = { asked: 0, correct: 0 });
+              s.asked += q.stats.asked;
+              s.correct += Math.min(q.stats.correct || 0, q.stats.asked);
+            }
+          });
+          saveStats();
+          savedBanks.push(bank);
+          saveBanks();
+          renderBanks();
+          fb.innerHTML = `✅ Banco "${escapeHtml(bank.name)}" importado con ${bank.questions.length} preguntas. Ya puedes practicar con él.`;
+          fb.classList.add("show");
+        } catch (e) {
+          fb.innerHTML = "❌ Ese archivo no es un banco válido de Operación Equilibrio.";
+          fb.classList.add("show");
+        }
+      };
+      reader.onerror = () => {
+        fb.innerHTML = "❌ No se pudo leer el archivo.";
+        fb.classList.add("show");
+      };
+      reader.readAsText(file);
+    }
+
+    // ---- Repasar banco: el juego propone, tú decides ----
+    let reviewBankId = null;
+
+    function reviewBank() {
+      return savedBanks.find(b => b.id === reviewBankId);
+    }
+
+    function openReview(id) {
+      reviewBankId = id;
+      renderReview();
+      showScreen("screen-review");
+    }
+
+    function renderReview() {
+      const bank = reviewBank();
+      if (!bank) { backToIntro(); return; }
+      document.getElementById("review-bank-name").innerText = `${bank.name} · ${bank.questions.length} preguntas`;
+      const sel = document.getElementById("review-topic");
+      sel.innerHTML = "";
+      TOPICS.forEach(t => {
+        const o = document.createElement("option");
+        o.innerText = t; o.value = t;
+        sel.appendChild(o);
+      });
+      const oOther = document.createElement("option");
+      oOther.innerText = "Otro tema"; oOther.value = "Otro tema";
+      sel.appendChild(oOther);
+      const isCustom = !TOPICS.includes(bank.topic);
+      sel.value = isCustom ? "Otro tema" : (bank.topic || bank.name);
+      const other = document.getElementById("review-topic-other");
+      other.style.display = isCustom ? "block" : "none";
+      other.value = isCustom ? (bank.topic || "") : "";
+      document.getElementById("review-feedback").classList.remove("show");
+      document.getElementById("review-feedback").innerHTML = "";
+      const mergeBox = document.getElementById("review-merge");
+      const sibling = savedBanks.find(b => b.id !== bank.id && (b.topic || b.name) === (bank.topic || bank.name));
+      mergeBox.innerHTML = "";
+      if (sibling) {
+        const hint = document.createElement("div");
+        hint.className = "dialogue";
+        hint.innerText = `También tienes el banco «${sibling.name}» del mismo tema. ¿Los fusionamos en uno solo?`;
+        const btn = document.createElement("button");
+        btn.className = "btn"; btn.innerText = `Fusionar con «${sibling.name}»`;
+        btn.onclick = () => mergeBanks(bank.id, sibling.id);
+        mergeBox.appendChild(hint);
+        mergeBox.appendChild(btn);
+      }
+      const list = document.getElementById("review-list");
+      list.innerHTML = "";
+      bank.questions.forEach((q, idx) => {
+        const s = qStats(q);
+        const rate = s.asked ? Math.round((s.correct / s.asked) * 100) : null;
+        const tricky = s.asked >= 3 && rate !== null && rate < 50;
+        const row = document.createElement("div");
+        row.className = "dialogue";
+        row.innerHTML = `<b>${idx + 1}. ${escapeHtml(q.q)}</b><br><span style="color:#6fffe9">Respuesta: ${escapeHtml(q.options[q.correct])}</span><br><span style="color:#b8c2d8;font-size:13px">${s.asked ? `Jugadas ${s.asked} veces · ${rate}% correctas` : "Sin jugar aún"}${tricky ? " · ⚠️ La fallan casi todos — ¿será confusa?" : ""}</span>`;
+        const btnEdit = document.createElement("button");
+        btnEdit.className = "btn"; btnEdit.innerText = "✏️ Editar";
+        btnEdit.onclick = () => editReviewQuestion(idx);
+        const btnDel = document.createElement("button");
+        btnDel.className = "btn"; btnDel.innerText = "🗑 Eliminar";
+        btnDel.onclick = () => deleteReviewQuestion(idx);
+        row.appendChild(btnEdit);
+        row.appendChild(btnDel);
+        list.appendChild(row);
+      });
+    }
+
+    function editReviewQuestion(idx) {
+      const bank = reviewBank();
+      if (!bank) return;
+      const q = bank.questions[idx];
+      const row = document.getElementById("review-list").children[idx];
+      if (!row) return;
+      row.innerHTML = `<b>Editando pregunta ${idx + 1}</b>`;
+      const ta = document.createElement("textarea");
+      ta.className = "text-input"; ta.value = q.q;
+      const sel = document.createElement("select");
+      sel.className = "text-input"; sel.style.minHeight = "44px";
+      q.options.forEach((opt, i) => {
+        const o = document.createElement("option");
+        o.value = i; o.innerText = opt;
+        sel.appendChild(o);
+      });
+      sel.value = String(q.correct);
+      const btnSave = document.createElement("button");
+      btnSave.className = "btn"; btnSave.innerText = "💾 Guardar cambios";
+      btnSave.onclick = () => {
+        const newQ = ta.value.trim();
+        if (newQ.length < 10) return;
+        q.q = newQ;
+        q.correct = parseInt(sel.value, 10);
+        saveBanks();
+        renderReview();
+      };
+      const btnCancel = document.createElement("button");
+      btnCancel.className = "btn"; btnCancel.innerText = "Cancelar";
+      btnCancel.onclick = () => renderReview();
+      row.appendChild(ta);
+      row.appendChild(sel);
+      row.appendChild(btnSave);
+      row.appendChild(btnCancel);
+    }
+
+    function deleteReviewQuestion(idx) {
+      const bank = reviewBank();
+      if (!bank) return;
+      if (bank.questions.length <= 3) {
+        const fb = document.getElementById("review-feedback");
+        fb.innerHTML = "❌ Un banco necesita al menos 3 preguntas.";
+        fb.classList.add("show");
+        return;
+      }
+      bank.questions.splice(idx, 1);
+      saveBanks();
+      renderReview();
+    }
+
+    function changeReviewTopic() {
+      const bank = reviewBank();
+      if (!bank) return;
+      const sel = document.getElementById("review-topic");
+      const other = document.getElementById("review-topic-other");
+      if (sel.value === "Otro tema") {
+        other.style.display = "block";
+        return;
+      }
+      other.style.display = "none";
+      const oldDetail = bank.name.includes("—") ? bank.name.split("—").slice(1).join("—").trim() : "";
+      bank.topic = sel.value;
+      bank.name = oldDetail ? `${sel.value} — ${oldDetail}` : sel.value;
+      saveBanks();
+      renderReview();
+      renderBanks();
+    }
+
+    function applyReviewCustomTopic() {
+      const bank = reviewBank();
+      if (!bank) return;
+      const custom = document.getElementById("review-topic-other").value.trim();
+      if (!custom) return;
+      const oldDetail = bank.name.includes("—") ? bank.name.split("—").slice(1).join("—").trim() : "";
+      bank.topic = custom;
+      bank.name = oldDetail ? `${custom} — ${oldDetail}` : custom;
+      saveBanks();
+      renderReview();
+      renderBanks();
+    }
+
+    function mergeBanks(keepId, dropId) {
+      const keep = savedBanks.find(b => b.id === keepId);
+      const drop = savedBanks.find(b => b.id === dropId);
+      if (!keep || !drop) return;
+      const seen = new Set(keep.questions.map(q => q.q));
+      drop.questions.forEach(q => {
+        if (!seen.has(q.q)) {
+          keep.questions.push(cleanBankQuestions([q])[0]);
+          seen.add(q.q);
+        }
+      });
+      savedBanks = savedBanks.filter(b => b.id !== dropId);
+      saveBanks();
+      renderReview();
+      renderBanks();
+    }
+
+    function updateIntro() {
+      document.getElementById("intro-rank").innerText = `Rango actual: ${currentRank()}`;
+      document.getElementById("progress-note").innerText =
+        missionsCompleted > 0
+          ? `Progreso guardado: ${xp} XP · ${missionsCompleted} ${missionsCompleted === 1 ? "misión completada" : "misiones completadas"}.`
+          : "";
+      const weak = weakestTopic();
+      const note = document.getElementById("weak-topic-note");
+      const btn = document.getElementById("btn-weak-topic");
+      if (weak) {
+        note.innerText = `Tu tema más flojo: ${weak.topic} (${Math.round(weak.rate * 100)}% correctas en ${weak.asked} respuestas).`;
+        btn.style.display = savedBanks.some(b => (b.topic || b.name) === weak.topic) ? "block" : "none";
+        btn.innerText = `Practicar ${weak.topic}`;
+      } else {
+        note.innerText = "";
+        btn.style.display = "none";
+      }
+      const btnM2 = document.getElementById("btn-mission2");
+      const noteM2 = document.getElementById("mission2-note");
+      if (missionsCompleted >= 1) {
+        btnM2.style.display = "block";
+        noteM2.innerText = "Nueva misión disponible: tres pacientes con glucosa alta esperan en el páncreas.";
+      } else {
+        btnM2.style.display = "none";
+        noteM2.innerText = "";
+      }
+      const btnM3 = document.getElementById("btn-mission3");
+      const noteM3 = document.getElementById("mission3-note");
+      if (missionsCompleted >= 2) {
+        btnM3.style.display = "block";
+        noteM3.innerText = "Nueva misión disponible: los riñones no filtran bien y Nefro pide ayuda.";
+      } else {
+        btnM3.style.display = "none";
+        noteM3.innerText = "";
+      }
+      const btnM4 = document.getElementById("btn-mission4");
+      const noteM4 = document.getElementById("mission4-note");
+      if (missionsCompleted >= 3) {
+        btnM4.style.display = "block";
+        noteM4.innerText = "Nueva misión disponible: los pulmones no respiran bien y Alvi pide ayuda.";
+      } else {
+        btnM4.style.display = "none";
+        noteM4.innerText = "";
+      }
+    }
+
+    function backToIntro() {
+      updateIntro();
+      showScreen("screen-intro");
+    }
+
+    // Ruta vascular: cada paso es una elección de arteria.
+    // Si te equivocas, el juego te dice que darás un rodeo innecesario y por qué.
+    const navSteps = [
+      {
+        position: "Ventrículo izquierdo",
+        q: "Sales del ventrículo izquierdo. ¿Por qué vaso sale la sangre del ventrículo izquierdo?",
+        options: [
+          { text: "Aorta", correct: true, why: "¡Exacto! La aorta es la gran arteria que sale del ventrículo izquierdo." },
+          { text: "Arteria pulmonar", correct: false, why: "Esa sale del ventrículo derecho y va a los pulmones. Darías un rodeo innecesario." },
+          { text: "Vena cava superior", correct: false, why: "La vena cava trae sangre de vuelta al corazón, no sale de él. Rodeo innecesario." }
+        ]
+      },
+      {
+        position: "Aorta",
+        q: "Vas por la aorta y tu destino es el intestino. ¿Qué arteria tomas?",
+        options: [
+          { text: "Arterias coronarias", correct: false, why: "Las coronarias alimentan al propio corazón: te quedarías dando vueltas en el pecho." },
+          { text: "Arterias carótidas", correct: false, why: "Las carótidas suben al cerebro: te alejarías del intestino." },
+          { text: "Arteria mesentérica superior", correct: true, why: "¡Exacto! La mesentérica superior irriga el intestino. ¡Llegaste!" },
+          { text: "Arteria renal", correct: false, why: "La renal va a los riñones. Buen intento, pero el intestino queda en otra dirección." }
+        ]
+      }
+    ];
+    let currentNavStep = 0;
+
+    // Misión 1: desequilibrio en el intestino (Candix creció de más).
+    const missionQuestions = [
+      {
+        q: "Lacto te pide ayuda: ¿qué hace él en el intestino?",
+        options: ["Fermenta los alimentos y produce ácido láctico", "Produce insulina", "Filtra la sangre"],
+        correct: 0,
+        explain: "Lacto fermenta y su ácido láctico mantiene el equilibrio intestinal."
+      },
+      {
+        q: "¿Qué es la fermentación que hace Lacto?",
+        options: ["Un proceso que descompone azúcares sin oxígeno", "La digestión de las grasas en el hígado", "La filtración de la sangre en el riñón"],
+        correct: 0,
+        explain: "Fermentar es transformar azúcares sin oxígeno, y de ahí salen energía y ácido láctico."
+      },
+      {
+        q: "El intestino está inflamado. ¿Qué ayuda a restablecer su equilibrio?",
+        options: ["Las bacterias cooperantes como Lacto y la fibra", "Tomar antibióticos para todo", "Dejar de comer por una semana"],
+        correct: 0,
+        explain: "Las bacterias cooperantes y la fibra alimentan el equilibrio; los antibióticos sin control lo rompen."
+      }
+    ];
+    let currentMissionIndex = 0;
+    let missionScore = 0;
+    let missionAnswered = false;
+
+    // ---- Misión 2: el diagnóstico de diabetes (el páncreas) ----
+    // Diseñada con Octavio, 2026-11-13: leer cada caso y elegir el diagnóstico.
+    let currentMission = 1;
+
+    // Ruta vascular a la Misión 2: desde la aorta, el tronco celíaco lleva al páncreas.
+    const navSteps2 = [
+      {
+        position: "Aorta",
+        q: "Vas por la aorta y tu destino es el páncreas. ¿Qué arteria tomas?",
+        options: [
+          { text: "Tronco celíaco", correct: true, why: "¡Exacto! El tronco celíaco irriga el hígado, el estómago, el bazo y el páncreas. ¡Llegaste!" },
+          { text: "Arteria mesentérica superior", correct: false, why: "La mesentérica superior va al intestino: ahí ya estuviste, es el camino de la Misión 1. Rodeo innecesario." },
+          { text: "Arterias carótidas", correct: false, why: "Las carótidas suben al cerebro: te alejarías del páncreas." },
+          { text: "Arteria renal", correct: false, why: "La renal va a los riñones. El páncreas queda en otra dirección." }
+        ]
+      }
+    ];
+
+    // Misión 2: tres pacientes con glucosa alta, un diagnóstico cada uno.
+    const mission2Questions = [
+      {
+        q: "Caso 1 — La joven con sed: 14 años, en tres semanas bajó 5 kilos, toma mucha agua y se levanta de noche a orinar. Glucosa 320 mg/dL, cetonas en orina positivas. ¿Qué tipo de diabetes tiene?",
+        options: ["Diabetes tipo 1", "Diabetes tipo 2", "Diabetes gestacional"],
+        correct: 0,
+        explain: "Tipo 1: inicio rápido en una joven, baja de peso, glucosa muy alta y cetonas. El sistema inmune destruye las células beta que producen insulina."
+      },
+      {
+        q: "Caso 2 — El de inicio lento: 52 años, sobrepeso, sin síntomas fuertes. Glucosa en ayuno 148 mg/dL en dos ocasiones, HbA1c 7.8%. Su papá también tenía diabetes. ¿Qué tipo de diabetes tiene?",
+        options: ["Diabetes tipo 2", "Diabetes tipo 1", "Diabetes gestacional"],
+        correct: 0,
+        explain: "Tipo 2: adulto, inicio lento, sobrepeso y resistencia a la insulina. La guía IMSS-718 es justo sobre este tipo."
+      },
+      {
+        q: "Caso 3 — La embarazada: 29 años, 26 semanas de embarazo, nunca tuvo diabetes. Glucosa en ayuno 98 mg/dL y a las 2 horas de 75 g de glucosa 165 mg/dL. ¿Qué tipo de diabetes tiene?",
+        options: ["Diabetes gestacional", "Diabetes tipo 1", "Diabetes tipo 2"],
+        correct: 0,
+        explain: "Gestacional: aparece en el embarazo y se detecta con la carga de 75 g de glucosa. Suele desaparecer después del parto, pero hay que vigilarla."
+      }
+    ];
+
+    // ---- Misión 3: los riñones no filtran bien (Nefro, la nefrona, pide ayuda) ----
+    // Diseñada con Octavio, 2026-11-20: Etapa 1, mismo molde de las Misiones 1 y 2.
+    // Ruta vascular a la Misión 3: desde la aorta, la arteria renal lleva a los riñones.
+    const navSteps3 = [
+      {
+        position: "Aorta",
+        q: "Vas por la aorta y tu destino son los riñones. ¿Qué arteria tomas?",
+        options: [
+          { text: "Arteria renal", correct: true, why: "¡Exacto! La arteria renal lleva la sangre a los riñones para filtrarla. ¡Llegaste!" },
+          { text: "Arteria mesentérica superior", correct: false, why: "La mesentérica superior va al intestino: ahí ya estuviste, es el camino de la Misión 1. Rodeo innecesario." },
+          { text: "Tronco celíaco", correct: false, why: "El tronco celíaco va al hígado, el estómago y el páncreas: es el camino de la Misión 2. Rodeo innecesario." },
+          { text: "Arterias carótidas", correct: false, why: "Las carótidas suben al cerebro: te alejarías de los riñones." }
+        ]
+      }
+    ];
+
+    // Misión 3: qué filtra la nefrona y qué delata a un riñón que falla.
+    const mission3Questions = [
+      {
+        q: "Nefro te pide ayuda: ¿qué hace él en el riñón?",
+        options: ["Filtra la sangre y forma la orina", "Produce insulina", "Fermenta los alimentos"],
+        correct: 0,
+        explain: "La nefrona es la unidad que filtra la sangre: saca los desechos y forma la orina."
+      },
+      {
+        q: "Además de limpiar la sangre, ¿qué regula el riñón?",
+        options: ["El agua, las sales y la presión arterial", "El azúcar con insulina", "El oxígeno de los pulmones"],
+        correct: 0,
+        explain: "El riñón equilibra el agua y las sales, y con la renina ayuda a controlar la presión arterial."
+      },
+      {
+        q: "Caso — El paciente hinchado: 60 años, orina muy poco, se le hinchan los tobillos y se siente cansado. Su creatinina está alta. ¿Qué órgano está fallando?",
+        options: ["Los riñones", "El hígado", "El páncreas"],
+        correct: 0,
+        explain: "Poca orina, hinchazón y creatinina alta: los riñones no están filtrando. La creatinina es el marcador que delata al riñón."
+      }
+    ];
+
+    // ---- Misión 4: los pulmones no respiran bien (Alvi, el alvéolo, pide ayuda) ----
+    // Etapa 1, mismo molde de las Misiones 1, 2 y 3: guía, viaje por arteria, 3 preguntas, insignia.
+    // Ruta vascular a la Misión 4: desde la aorta, las arterias bronquiales llevan a los pulmones.
+    // (Las bronquiales nacen de la aorta y alimentan el tejido pulmonar; la arteria pulmonar,
+    // que sale del ventrículo derecho, es la que lleva la sangre a oxigenarse — por eso es un rodeo
+    // desde el ventrículo izquierdo, y el juego lo explica al elegirla.)
+    const navSteps4 = [
+      {
+        position: "Aorta",
+        q: "Vas por la aorta y tu destino son los pulmones. ¿Qué arteria tomas?",
+        options: [
+          { text: "Arterias bronquiales", correct: true, why: "¡Exacto! Las bronquiales nacen de la aorta y llevan sangre a los pulmones. ¡Llegaste!" },
+          { text: "Arteria pulmonar", correct: false, why: "La pulmonar sale del ventrículo derecho y lleva la sangre a oxigenarse, pero tú viajas desde el ventrículo izquierdo por la aorta. Rodeo innecesario." },
+          { text: "Arteria mesentérica superior", correct: false, why: "La mesentérica superior va al intestino: es el camino de la Misión 1. Rodeo innecesario." },
+          { text: "Tronco celíaco", correct: false, why: "El tronco celíaco va al hígado, el estómago y el páncreas: es el camino de la Misión 2. Rodeo innecesario." }
+        ]
+      }
+    ];
+
+    // Misión 4: dónde se intercambia el oxígeno y qué pasa cuando las vías se estrechan.
+    const mission4Questions = [
+      {
+        q: "Alvi te pide ayuda: ¿qué hace él en el pulmón?",
+        options: ["Intercambia oxígeno y dióxido de carbono entre el aire y la sangre", "Filtra la sangre y forma la orina", "Produce insulina"],
+        correct: 0,
+        explain: "El alvéolo es la bolsita de aire donde el oxígeno pasa a la sangre y el dióxido de carbono sale de ella."
+      },
+      {
+        q: "Una vez en la sangre, ¿qué lleva el oxígeno hasta los tejidos?",
+        options: ["Los glóbulos rojos, con su hemoglobina", "Las plaquetas", "Los glóbulos blancos"],
+        correct: 0,
+        explain: "Los glóbulos rojos cargan el oxígeno gracias a la hemoglobina y lo reparten por todo el cuerpo."
+      },
+      {
+        q: "Caso — El niño que silba al respirar: 9 años, pecho apretado y un silbido al sacar el aire, sobre todo de noche y al correr. ¿Qué le pasa?",
+        options: ["Asma: sus vías respiratorias se estrechan y se inflaman", "Diabetes tipo 1", "Un riñón que no filtra"],
+        correct: 0,
+        explain: "Asma: las vías respiratorias se inflaman y se estrechan, y el aire no entra ni sale bien. Por eso suena el silbido."
+      }
+    ];
+
+    // ---- Mapa de la ruta: diagrama con las arterias recorridas marcadas ----
+    // Idea de Octavio, 2026-11-20: al contestar bien se ve el camino recorrido.
+    // El corazón y la aorta siempre van marcados (son el inicio del viaje);
+    // la arteria y el órgano de la misión actual se encienden en color.
+    function routeMapSVG(mission) {
+      const route = mission === 1 ? ["aorta", "mesenteric"] : mission === 2 ? ["aorta", "celiac"] : mission === 4 ? ["aorta", "bronchial"] : ["aorta", "renal"];
+      const organ = mission === 1 ? "intestine" : mission === 2 ? "pancreas" : mission === 4 ? "lungs" : "kidneys";
+      const art = (id) => route.includes(id) ? ' class="art on"' : ' class="art"';
+      const org = (id) => organ === id ? ' class="org on"' : ' class="org"';
+      const lab = (id) => (id === "heart" || route.includes(id) || organ === id) ? ' class="map-label on"' : ' class="map-label"';
+      return `<svg viewBox="0 0 320 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mapa de la ruta recorrida">
+    <path class="torso" d="M76 30 C 130 14, 190 14, 244 30 L 254 400 C 254 424, 66 424, 66 400 Z"/>
+    <path class="heart" d="M140 96 C 122 80, 120 60, 134 54 C 140 52, 144 57, 144 61 C 144 57, 148 52, 154 54 C 168 60, 166 80, 148 96 Z"/>
+    <path${art("aorta")} d="M144 96 C 128 112, 128 130, 146 142 C 150 180, 150 250, 148 332"/>
+    <path class="art" d="M142 98 L 132 46 M150 98 L 160 46"/>
+    <path class="art" d="M138 100 L 120 112"/>
+    <path${art("celiac")} d="M149 170 L 204 184"/>
+    <path${art("mesenteric")} d="M149 208 L 192 256"/>
+    <path${art("renal")} d="M149 238 L 104 248 M149 238 L 198 248"/>
+    <path${art("bronchial")} d="M148 148 L 118 148 M150 148 L 198 148"/>
+    <ellipse${org("pancreas")} cx="214" cy="190" rx="24" ry="9"/>
+    <ellipse${org("intestine")} cx="190" cy="302" rx="34" ry="26"/>
+    <ellipse${org("kidneys")} cx="94" cy="252" rx="11" ry="17"/>
+    <ellipse${org("kidneys")} cx="210" cy="252" rx="11" ry="17"/>
+    <ellipse${org("lungs")} cx="104" cy="148" rx="14" ry="28"/>
+    <ellipse${org("lungs")} cx="212" cy="148" rx="14" ry="28"/>
+    <text${lab("heart")} x="98" y="60" text-anchor="middle">Corazón</text>
+    <text class="map-label" x="180" y="40" text-anchor="middle">Carótidas</text>
+    <text${lab("aorta")} x="164" y="196">Aorta</text>
+    <text${lab("bronchial")} x="150" y="132" text-anchor="middle">Bronquial</text>
+    <text${lab("celiac")} x="186" y="164" text-anchor="middle">Celíaco</text>
+    <text${lab("mesenteric")} x="136" y="226" text-anchor="end">Mesentérica</text>
+    <text${lab("renal")} x="150" y="222" text-anchor="middle">Renal</text>
+    <text${lab("pancreas")} x="214" y="214" text-anchor="middle">Páncreas</text>
+    <text${lab("intestine")} x="190" y="344" text-anchor="middle">Intestino</text>
+    <text${lab("kidneys")} x="94" y="284" text-anchor="middle">Riñón</text>
+    <text${lab("kidneys")} x="210" y="284" text-anchor="middle">Riñón</text>
+    <text${lab("lungs")} x="104" y="192" text-anchor="middle">Pulmón</text>
+    <text${lab("lungs")} x="212" y="192" text-anchor="middle">Pulmón</text>
+  </svg>`;
+    }
+
+    function showRouteMaps(mission) {
+      const svg = routeMapSVG(mission);
+      const inMission = document.getElementById("mission-route-map");
+      const inComplete = document.getElementById("complete-route-map");
+      if (inMission) inMission.innerHTML = svg;
+      if (inComplete) inComplete.innerHTML = svg;
+    }
+
+    // ---- Modo Capítulo: preguntas generadas desde el texto del jugador ----
+    // El archivo se lee solo en el navegador (FileReader). Nada se sube a internet.
+    let practiceMode = false;
+
+    const STOPWORDS = new Set("el la los las de en y a un una unos unas que es son se su sus con por para como mas pero al del lo le les nos os este esta esto estos estas aquel aquella cuando donde porque tambien entre hasta desde sobre sin tras ante bajo durante hacia segun cada uno otra otros otras mismo misma todos todas mucho mucha poco poca ser estar haber tener hacer poder decir ir ver dar saber querer llegar pasar deber poner parecer quedar creer hablar llevar dejar seguir encontrar llamar venir pensar salir volver tomar conocer vivir sentir tratar mirar contar empezar esperar buscar existir entrar trabajar escribir perder producir ocurrir entender pedir recibir recordar terminar permitir aparecer conseguir comenzar servir sacar necesitar mantener resultar leer caer cambiar presentar crear abrir considerar oir cerrar morir jugar ganar sufrir deben puede pueden eso esa ese esas esos muy ya no si qué cuál cuáles quién quiénes cuánto cuánta cuántos cuántas".split(" "));
+
+    function chapterSentences(text) {
+      const cleaned = text.replace(/\s+/g, " ").trim();
+      const found = cleaned.match(/[^.!?]+[.!?]+/g) || [];
+      return found.map(s => s.trim()).filter(s => {
+        const words = s.split(" ").length;
+        return s.length >= 40 && s.length <= 240 && words >= 6 && !/https?:|www\.|\d{4}/.test(s);
+      });
+    }
+
+    function chapterKeywords(sentences) {
+      const freq = {};
+      const capped = {};
+      sentences.forEach(s => {
+        s.replace(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g, w => {
+          const lower = w.toLowerCase();
+          if (w.length >= 5 && !STOPWORDS.has(lower)) {
+            freq[lower] = (freq[lower] || 0) + 1;
+            if (w[0] === w[0].toUpperCase() && w[0] !== w[0].toLowerCase()) capped[lower] = true;
+          }
+          return w;
+        });
+      });
+      const pool = Object.keys(freq).map(w => ({
+        word: w,
+        score: freq[w] * 2 + (capped[w] ? 1 : 0) + Math.min(w.length, 10) / 10
+      }));
+      pool.sort((a, b) => b.score - a.score);
+      return pool;
+    }
+
+    function bestKeyword(sentence, pool) {
+      let best = null;
+      sentence.replace(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g, w => {
+        const lower = w.toLowerCase();
+        const entry = pool.find(p => p.word === lower);
+        if (entry && (!best || entry.score > best.score)) best = entry;
+        return w;
+      });
+      return best;
+    }
+
+    function makeCloze(sentence, pool) {
+      const kw = bestKeyword(sentence, pool);
+      if (!kw) return null;
+      const re = new RegExp(kw.word, "i");
+      if (!re.test(sentence)) return null;
+      const distractors = shuffle(pool.filter(p => p.word !== kw.word)).slice(0, 3).map(p => p.word);
+      if (distractors.length < 3) return null;
+      const options = shuffle([kw.word, ...distractors]);
+      return {
+        q: `Completa la frase: ${sentence.replace(re, "______")}`,
+        options,
+        correct: options.indexOf(kw.word),
+        explain: `Frase original: ${sentence}`
+      };
+    }
+
+    function makeTrueFalse(sentence, pool) {
+      const kw = bestKeyword(sentence, pool);
+      if (!kw) return null;
+      const isTrue = Math.random() < 0.5;
+      let statement = sentence;
+      if (!isTrue) {
+        const others = pool.filter(p => p.word !== kw.word);
+        if (!others.length) return null;
+        const fake = others[Math.floor(Math.random() * others.length)].word;
+        statement = sentence.replace(new RegExp(kw.word, "i"), fake);
+        if (statement === sentence) return null;
+      }
+      return {
+        q: `¿Es verdadera esta afirmación? «${statement}»`,
+        options: ["Verdadero", "Falso"],
+        correct: isTrue ? 0 : 1,
+        explain: isTrue ? "La frase es tal como aparece en tu texto." : `En tu texto dice: ${sentence}`
+      };
+    }
+
+    function generateChapterQuestions(text) {
+      const sentences = chapterSentences(text);
+      const pool = chapterKeywords(sentences);
+      if (sentences.length < 5 || pool.length < 8) return null;
+      const usable = shuffle([...sentences]);
+      const questions = [];
+      for (const s of usable) {
+        if (questions.length >= TOTAL_QUESTIONS_PER_ROUND) break;
+        const q = Math.random() < 0.5 ? makeCloze(s, pool) : makeTrueFalse(s, pool);
+        if (q && !questions.some(x => x.q === q.q)) questions.push(q);
+      }
+      return questions.length >= 3 ? questions : null;
+    }
+
+    function showChapterError(msg) {
+      const el = document.getElementById("chapter-error");
+      el.innerHTML = msg;
+      el.classList.add("show");
+    }
+
+    function startChapterPractice() {
+      const fileInput = document.getElementById("chapter-file");
+      const pasted = document.getElementById("chapter-text").value.trim();
+      document.getElementById("chapter-error").classList.remove("show");
+      const runWithText = (text) => {
+        const generated = generateChapterQuestions(text || "");
+        if (!generated) {
+          showChapterError("❌ El texto es muy corto o no tiene suficientes términos. Prueba con un capítulo más largo (al menos 5 o 6 frases completas).");
+          return;
+        }
+        practiceMode = true;
+        currentPracticeTopic = null;
+        currentQuestionIndex = 0;
+        score = 0;
+        activeQuestions = generated;
+        lastPracticeQuestions = generated;
+        document.getElementById("quiz-title").innerText = "Práctica con tu capítulo";
+        showScreen("screen-quiz");
+        loadQuestion();
+      };
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = () => runWithText(String(reader.result || ""));
+        reader.onerror = () => showChapterError("❌ No se pudo leer el archivo. Prueba pegando el texto directamente.");
+        reader.readAsText(fileInput.files[0]);
+      } else {
+        runWithText(pasted);
+      }
+    }
+
+    function showPracticeResults() {
+      showScreen("screen-results");
+      document.getElementById("practice-share").style.display = "block";
+      document.getElementById("bank-save-feedback").classList.remove("show");
+      document.getElementById("bank-save-feedback").innerHTML = "";
+      document.getElementById("result-text").innerText =
+        `Práctica completada: respondiste bien ${score} de ${activeQuestions.length} preguntas generadas con tu propio texto.`;
+      document.getElementById("badge-status").innerHTML =
+        score === activeQuestions.length
+          ? '<span class="badge approved">¡DOMINIO TOTAL! ✅<br><small>Tu capítulo no tiene secretos para ti</small></span>'
+          : '<span class="badge review">PRÁCTICA COMPLETADA 📖<br><small>Vuelve a leer tu capítulo y repite la práctica</small></span>';
+      document.getElementById("btn-next").innerText = "Volver al cuartel general";
+      document.getElementById("result-note").innerText = "Modo práctica: no suma experiencia ni cambia tu rango.";
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(screen => screen.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      if (id === "screen-chapter") renderBanks();
+    }
+
+    // Mezcla Fisher-Yates: devuelve el mismo arreglo ya mezclado.
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function startQuiz() {
+      practiceMode = false;
+      document.getElementById("quiz-title").innerText = "Evaluación de Recluta";
+      currentQuestionIndex = 0;
+      score = 0;
+
+      // Clonar también las opciones para no alterar el banco original entre rondas.
+      const shuffledBank = shuffle(questionBank.map(question => ({
+        q: question.q,
+        options: [...question.options],
+        correct: question.correct
+      })));
+
+      activeQuestions = shuffledBank.slice(0, TOTAL_QUESTIONS_PER_ROUND);
+
+      // Mezclar las opciones conservando la respuesta correcta.
+      activeQuestions.forEach(question => {
+        const optionsWithIndex = question.options.map((text, index) => ({
+          text,
+          isCorrect: index === question.correct
+        }));
+        shuffle(optionsWithIndex);
+        question.options = optionsWithIndex.map(option => option.text);
+        question.correct = optionsWithIndex.findIndex(option => option.isCorrect);
+      });
+
+      showScreen("screen-quiz");
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      const currentQuestion = activeQuestions[currentQuestionIndex];
+      answered = false;
+      document.getElementById("feedback").classList.remove("show");
+      document.getElementById("feedback").innerHTML = "";
+      document.getElementById("btn-continue").style.display = "none";
+      document.getElementById("question-counter").innerText =
+        `Pregunta ${currentQuestionIndex + 1} de ${activeQuestions.length}`;
+      document.getElementById("question-text").innerText = currentQuestion.q;
+
+      const optionsContainer = document.getElementById("options-container");
+      optionsContainer.innerHTML = "";
+
+      currentQuestion.options.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "btn";
+        button.innerText = option;
+        button.onclick = () => checkAnswer(index);
+        optionsContainer.appendChild(button);
+      });
+    }
+
+    let answered = false;
+
+    function checkAnswer(selectedIndex) {
+      if (answered) return;
+      answered = true;
+
+      const currentQuestion = activeQuestions[currentQuestionIndex];
+      const isCorrect = selectedIndex === currentQuestion.correct;
+      if (isCorrect) score++;
+      recordAnswer(currentQuestion, isCorrect, practiceMode ? currentPracticeTopic : null);
+
+      // Marcar la correcta en verde y, si falló, su elección en rojo.
+      const buttons = document.querySelectorAll("#options-container .btn");
+      buttons.forEach((button, index) => {
+        button.disabled = true;
+        if (index === currentQuestion.correct) button.classList.add("correct");
+        if (!isCorrect && index === selectedIndex) button.classList.add("wrong");
+      });
+
+      // Mostrar la respuesta verdadera cuando se falla (y confirmar cuando se acierta).
+      const feedback = document.getElementById("feedback");
+      const explain = currentQuestion.explain ? `<br>${currentQuestion.explain}` : "";
+      feedback.innerHTML = isCorrect
+        ? `✅ <b>¡Correcto!</b>${explain}`
+        : `❌ <b>La respuesta correcta es:</b> ${currentQuestion.options[currentQuestion.correct]}${explain}`;
+      feedback.classList.add("show");
+      document.getElementById("btn-continue").style.display = "block";
+    }
+
+    function nextQuestion() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < activeQuestions.length) {
+        loadQuestion();
+      } else if (practiceMode) {
+        showPracticeResults();
+      } else {
+        showResults();
+      }
+    }
+
+    // ---- Navegación vascular ----
+    function startNav() {
+      currentMission = 1;
+      currentNavStep = 0;
+      showScreen("screen-nav");
+      loadNavStep();
+    }
+
+    function loadNavStep() {
+      const steps = currentMission === 4 ? navSteps4 : currentMission === 3 ? navSteps3 : currentMission === 2 ? navSteps2 : navSteps;
+      const step = steps[currentNavStep];
+      document.getElementById("nav-position").innerText = `Estás en: ${step.position}`;
+      document.getElementById("nav-question-text").innerText = step.q;
+      const feedback = document.getElementById("nav-feedback");
+      feedback.classList.remove("show");
+      feedback.innerHTML = "";
+      document.getElementById("btn-nav-continue").style.display = "none";
+
+      const container = document.getElementById("nav-options-container");
+      container.innerHTML = "";
+      step.options.forEach((option) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "btn";
+        button.innerText = option.text;
+        button.onclick = () => checkNavAnswer(option, button);
+        container.appendChild(button);
+      });
+    }
+
+    function checkNavAnswer(option, button) {
+      const feedback = document.getElementById("nav-feedback");
+      const buttons = document.querySelectorAll("#nav-options-container .btn");
+      if (option.correct) {
+        buttons.forEach((b) => { b.disabled = true; });
+        button.classList.add("correct");
+        feedback.innerHTML = `✅ ${option.why}`;
+        feedback.classList.add("show");
+        document.getElementById("btn-nav-continue").style.display = "block";
+      } else {
+        button.disabled = true;
+        button.classList.add("wrong");
+        feedback.innerHTML = `❌ ${option.why} Elige otra arteria.`;
+        feedback.classList.add("show");
+      }
+    }
+
+    function navContinue() {
+      const steps = currentMission === 4 ? navSteps4 : currentMission === 3 ? navSteps3 : currentMission === 2 ? navSteps2 : navSteps;
+      currentNavStep++;
+      if (currentNavStep < steps.length) {
+        loadNavStep();
+      } else if (currentMission === 4) {
+        startMission4();
+      } else if (currentMission === 3) {
+        startMission3();
+      } else if (currentMission === 2) {
+        startMission2();
+      } else {
+        startMission();
+      }
+    }
+
+    // ---- Misión 2: el diagnóstico de diabetes ----
+    function startMission2Brief() {
+      currentMission = 2;
+      showScreen("screen-mission2-brief");
+    }
+
+    function startNav2() {
+      currentMission = 2;
+      currentNavStep = 0;
+      showScreen("screen-nav");
+      loadNavStep();
+    }
+
+    function startMission2() {
+      currentMission = 2;
+      currentMissionIndex = 0;
+      missionScore = 0;
+      document.getElementById("mission-title").innerText = "Misión 2: El diagnóstico de diabetes";
+      document.getElementById("mission-dialogue").innerHTML = "¡Hola! Soy <b>Beta</b>, una célula beta del páncreas: yo fabrico la insulina. Tres pacientes llegaron con la glucosa alta y nadie sabe qué tipo de diabetes tiene cada uno. Ayúdame a diagnosticarlos.";
+      showScreen("screen-mission");
+      showRouteMaps(2);
+      loadMissionQuestion();
+    }
+
+    function completeMission2() {
+      const previousRank = currentRank();
+      xp += XP_PER_MISSION;
+      missionsCompleted++;
+      saveProgress();
+      const newRank = currentRank();
+      showScreen("screen-mission-complete");
+      showRouteMaps(2);
+      document.getElementById("mission-complete-sub").innerText = "Los tres diagnósticos están claros";
+      document.getElementById("mission-complete-text").innerText =
+        `Diagnosticaste bien ${missionScore} de ${mission2Questions.length} pacientes. Beta te lo agradece: ahora cada uno recibe el tratamiento correcto. Ganaste ${XP_PER_MISSION} de experiencia.`;
+      document.getElementById("mission-badge").innerHTML =
+        (newRank !== previousRank
+          ? `<span class="badge approved">¡ASCENSO! 🎖️<br><small>Nuevo rango: ${newRank}</small></span>`
+          : `<span class="badge approved">Rango actual: ${newRank}</span>`) +
+        (missionScore === mission2Questions.length
+          ? `<br><span class="badge approved">🏅 Insignia: Detective del Diagnóstico</span>`
+          : "");
+      const btnNext2 = document.getElementById("btn-next-mission");
+      btnNext2.style.display = "block";
+      btnNext2.innerText = "💧 Siguiente misión: Los riñones";
+      btnNext2.onclick = () => startMission3Brief();
+      document.getElementById("mission-complete-note").innerText = "Nueva misión disponible: los riñones no filtran bien.";
+    }
+
+    // ---- Misión 3: los riñones no filtran bien ----
+    function startMission3Brief() {
+      currentMission = 3;
+      showScreen("screen-mission3-brief");
+    }
+
+    function startNav3() {
+      currentMission = 3;
+      currentNavStep = 0;
+      showScreen("screen-nav");
+      loadNavStep();
+    }
+
+    function startMission3() {
+      currentMission = 3;
+      currentMissionIndex = 0;
+      missionScore = 0;
+      document.getElementById("mission-title").innerText = "Misión 3: Los riñones";
+      document.getElementById("mission-dialogue").innerHTML = "¡Hola! Soy <b>Nefro</b>, una nefrona del riñón: yo filtro la sangre. Últimamente la sangre no se limpia bien, se acumulan desechos y el agua se descontrola. Ayúdame a restablecer el equilibrio.";
+      showScreen("screen-mission");
+      showRouteMaps(3);
+      loadMissionQuestion();
+    }
+
+    function completeMission3() {
+      const previousRank = currentRank();
+      xp += XP_PER_MISSION;
+      missionsCompleted++;
+      saveProgress();
+      const newRank = currentRank();
+      showScreen("screen-mission-complete");
+      showRouteMaps(3);
+      document.getElementById("mission-complete-sub").innerText = "Los riñones vuelven a filtrar bien";
+      document.getElementById("mission-complete-text").innerText =
+        `Respondiste bien ${missionScore} de ${mission3Questions.length} y restableciste el equilibrio de los riñones. Nefro te lo agradece: la sangre vuelve a filtrarse como debe. Ganaste ${XP_PER_MISSION} de experiencia.`;
+      document.getElementById("mission-badge").innerHTML =
+        (newRank !== previousRank
+          ? `<span class="badge approved">¡ASCENSO! 🎖️<br><small>Nuevo rango: ${newRank}</small></span>`
+          : `<span class="badge approved">Rango actual: ${newRank}</span>`) +
+        (missionScore === mission3Questions.length
+          ? `<br><span class="badge approved">🏅 Insignia: Guardián Renal</span>`
+          : "");
+      const btnNext3 = document.getElementById("btn-next-mission");
+      btnNext3.style.display = "block";
+      btnNext3.innerText = "🫁 Siguiente misión: Los pulmones";
+      btnNext3.onclick = () => startMission4Brief();
+      document.getElementById("mission-complete-note").innerText = "Nueva misión disponible: los pulmones no respiran bien.";
+    }
+
+    // ---- Misión 4: los pulmones no respiran bien ----
+    function startMission4Brief() {
+      currentMission = 4;
+      showScreen("screen-mission4-brief");
+    }
+
+    function startNav4() {
+      currentMission = 4;
+      currentNavStep = 0;
+      showScreen("screen-nav");
+      loadNavStep();
+    }
+
+    function startMission4() {
+      currentMission = 4;
+      currentMissionIndex = 0;
+      missionScore = 0;
+      document.getElementById("mission-title").innerText = "Misión 4: Los pulmones";
+      document.getElementById("mission-dialogue").innerHTML = "¡Hola! Soy <b>Alvi</b>, un alvéolo del pulmón: yo intercambio el oxígeno con la sangre. Últimamente el aire no entra y sale bien y la sangre no se oxigena como debe. Ayúdame a restablecer el equilibrio.";
+      showScreen("screen-mission");
+      showRouteMaps(4);
+      loadMissionQuestion();
+    }
+
+    function completeMission4() {
+      const previousRank = currentRank();
+      xp += XP_PER_MISSION;
+      missionsCompleted++;
+      saveProgress();
+      const newRank = currentRank();
+      showScreen("screen-mission-complete");
+      showRouteMaps(4);
+      document.getElementById("mission-complete-sub").innerText = "Los pulmones vuelven a respirar bien";
+      document.getElementById("mission-complete-text").innerText =
+        `Respondiste bien ${missionScore} de ${mission4Questions.length} y restableciste el equilibrio de los pulmones. Alvi te lo agradece: el oxígeno vuelve a llegar a la sangre. Ganaste ${XP_PER_MISSION} de experiencia.`;
+      document.getElementById("mission-badge").innerHTML =
+        (newRank !== previousRank
+          ? `<span class="badge approved">¡ASCENSO! 🎖️<br><small>Nuevo rango: ${newRank}</small></span>`
+          : `<span class="badge approved">Rango actual: ${newRank}</span>`) +
+        (missionScore === mission4Questions.length
+          ? `<br><span class="badge approved">🏅 Insignia: Maestro de Oxígeno</span>`
+          : "");
+      document.getElementById("btn-next-mission").style.display = "none";
+      document.getElementById("mission-complete-note").innerText = "La siguiente misión estará disponible próximamente.";
+    }
+
+    // ---- Misión 1: el intestino ----
+    function startMission() {
+      currentMission = 1;
+      currentMissionIndex = 0;
+      missionScore = 0;
+      document.getElementById("mission-title").innerText = "Misión 1: El intestino";
+      document.getElementById("mission-dialogue").innerHTML = "¡Hola! Soy <b>Lacto</b>, vivo en el intestino. Candix creció de más y todo se inflamó. Ayúdame a restablecer el equilibrio respondiendo bien.";
+      showScreen("screen-mission");
+      showRouteMaps(1);
+      loadMissionQuestion();
+    }
+
+    function loadMissionQuestion() {
+      const questions = currentMission === 4 ? mission4Questions : currentMission === 3 ? mission3Questions : currentMission === 2 ? mission2Questions : missionQuestions;
+      const currentQuestion = questions[currentMissionIndex];
+      missionAnswered = false;
+      document.getElementById("mission-counter").innerText =
+        currentMission === 2
+          ? `Caso ${currentMissionIndex + 1} de ${questions.length}`
+          : `Pregunta ${currentMissionIndex + 1} de ${questions.length}`;
+      document.getElementById("mission-question-text").innerText = currentQuestion.q;
+      const feedback = document.getElementById("mission-feedback");
+      feedback.classList.remove("show");
+      feedback.innerHTML = "";
+      document.getElementById("btn-mission-continue").style.display = "none";
+
+      const container = document.getElementById("mission-options-container");
+      container.innerHTML = "";
+      currentQuestion.options.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "btn";
+        button.innerText = option;
+        button.onclick = () => checkMissionAnswer(index);
+        container.appendChild(button);
+      });
+    }
+
+    function checkMissionAnswer(selectedIndex) {
+      if (missionAnswered) return;
+      missionAnswered = true;
+
+      const questions = currentMission === 4 ? mission4Questions : currentMission === 3 ? mission3Questions : currentMission === 2 ? mission2Questions : missionQuestions;
+      const currentQuestion = questions[currentMissionIndex];
+      const isCorrect = selectedIndex === currentQuestion.correct;
+      if (isCorrect) missionScore++;
+      if (currentMission === 2) recordAnswer(currentQuestion, isCorrect, "Diabetes");
+      if (currentMission === 3) recordAnswer(currentQuestion, isCorrect, "Riñones");
+      if (currentMission === 4) recordAnswer(currentQuestion, isCorrect, "Pulmones");
+
+      const buttons = document.querySelectorAll("#mission-options-container .btn");
+      buttons.forEach((button, index) => {
+        button.disabled = true;
+        if (index === currentQuestion.correct) button.classList.add("correct");
+        if (!isCorrect && index === selectedIndex) button.classList.add("wrong");
+      });
+
+      const feedback = document.getElementById("mission-feedback");
+      feedback.innerHTML = isCorrect
+        ? `✅ <b>¡Correcto!</b> ${currentQuestion.explain}`
+        : `❌ <b>La respuesta correcta es:</b> ${currentQuestion.options[currentQuestion.correct]}<br>${currentQuestion.explain}`;
+      feedback.classList.add("show");
+      document.getElementById("btn-mission-continue").style.display = "block";
+    }
+
+    function nextMissionQuestion() {
+      const questions = currentMission === 4 ? mission4Questions : currentMission === 3 ? mission3Questions : currentMission === 2 ? mission2Questions : missionQuestions;
+      currentMissionIndex++;
+      if (currentMissionIndex < questions.length) {
+        loadMissionQuestion();
+      } else if (currentMission === 4) {
+        completeMission4();
+      } else if (currentMission === 3) {
+        completeMission3();
+      } else if (currentMission === 2) {
+        completeMission2();
+      } else {
+        completeMission();
+      }
+    }
+
+    function completeMission() {
+      const previousRank = currentRank();
+      xp += XP_PER_MISSION;
+      missionsCompleted++;
+      saveProgress();
+      const newRank = currentRank();
+      showScreen("screen-mission-complete");
+      showRouteMaps(1);
+      document.getElementById("mission-complete-text").innerText =
+        `Respondiste bien ${missionScore} de ${missionQuestions.length} y restableciste el equilibrio del intestino. Lacto te lo agradece. Ganaste ${XP_PER_MISSION} de experiencia.`;
+      document.getElementById("mission-badge").innerHTML =
+        newRank !== previousRank
+          ? `<span class="badge approved">¡ASCENSO! 🎖️<br><small>Nuevo rango: ${newRank}</small></span>`
+          : `<span class="badge approved">Rango actual: ${newRank}</span>`;
+      document.getElementById("mission-complete-sub").innerText = "El equilibrio del intestino está restablecido";
+      const btnNext1 = document.getElementById("btn-next-mission");
+      btnNext1.style.display = "block";
+      btnNext1.innerText = "🩺 Siguiente misión: El diagnóstico de diabetes";
+      btnNext1.onclick = () => startMission2Brief();
+      document.getElementById("mission-complete-note").innerText = "Nueva misión disponible: el diagnóstico de diabetes en el páncreas.";
+    }
+
+    // Cargar progreso guardado al abrir el juego.
+    loadProgress();
+    loadBanks();
+    loadStats();
+    updateIntro();
+
+    function showResults() {
+      showScreen("screen-results");
+      document.getElementById("practice-share").style.display = "none";
+      const resultText = document.getElementById("result-text");
+      const badgeStatus = document.getElementById("badge-status");
+      const nextButton = document.getElementById("btn-next");
+      const resultNote = document.getElementById("result-note");
+      const performance = (score / TOTAL_QUESTIONS_PER_ROUND) * 100;
+
+      if (performance === 100) {
+        resultText.innerText = `¡Excelente conocimiento de las fronteras biológicas! Respondiste correctamente las ${score} preguntas.`;
+        badgeStatus.innerHTML = '<span class="badge approved">AUTORIZACIÓN DE VUELO ✅<br><small>Recluta listo para abordar la nanonave</small></span>';
+        nextButton.innerText = "Ver siguiente etapa";
+        resultNote.innerText = "Tu primera misión te espera en el ventrículo izquierdo.";
+      } else if (performance >= 60) {
+        resultText.innerText = `Casi lo logras. Respondiste ${score} de ${TOTAL_QUESTIONS_PER_ROUND}. Conviene reforzar tus conocimientos.`;
+        badgeStatus.innerHTML = '<span class="badge review">EN OBSERVACIÓN ⚠️<br><small>Entrenamiento complementario asignado</small></span>';
+        nextButton.innerText = "Reforzar y volver a intentar";
+        resultNote.innerText = "Se iniciará una nueva evaluación con preguntas seleccionadas al azar.";
+      } else {
+        resultText.innerText = `Alerta médica. Respondiste ${score} de ${TOTAL_QUESTIONS_PER_ROUND}. Necesitas repasar los conceptos fundamentales antes de emprender la misión.`;
+        badgeStatus.innerHTML = '<span class="badge">NO AUTORIZADO ❌<br><small>Capacitación obligatoria</small></span>';
+        nextButton.innerText = "Repetir evaluación";
+        resultNote.innerText = "Vuelve a intentarlo: recibirás cinco preguntas nuevas al azar.";
+      }
+    }
+
+    function restartOrAdvance() {
+      if (practiceMode) {
+        practiceMode = false;
+        backToIntro();
+      } else if (score === TOTAL_QUESTIONS_PER_ROUND) {
+        showScreen("screen-ventricle");
+      } else {
+        startQuiz();
+      }
+    }
+  </script>
+</body>
+</html>
