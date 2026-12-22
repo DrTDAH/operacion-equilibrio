@@ -73,6 +73,19 @@
     .route-map .heart { fill: #ff6b6b; stroke: #ff6b6b; }
     .route-map .map-label { fill: #8a97b3; font-size: 11px; }
     .route-map .map-label.on { fill: #48cae4; font-weight: bold; }
+    .cintillo {
+      margin-top: 18px; background: #14304a; border: 2px dashed #48cae4;
+      border-radius: 10px; padding: 14px 16px; text-align: left; line-height: 1.45;
+    }
+    .cintillo .cintillo-tag { color: #6fffe9; font-size: 12px; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; }
+    .cintillo .cintillo-title { font-size: 17px; font-weight: bold; margin: 4px 0; }
+    .cintillo .cintillo-price { color: #6fffe9; font-weight: bold; }
+    .cintillo a.cintillo-link {
+      display: inline-block; margin-top: 8px; background: #5bc0be; color: #0b132b;
+      padding: 9px 14px; border-radius: 6px; font-weight: bold; text-decoration: none;
+    }
+    .cintillo a.cintillo-link:hover { background: #6fffe9; }
+    .cintillo .cintillo-note { color: #b8c2d8; font-size: 12px; margin-top: 8px; }
   </style>
 </head>
 <body>
@@ -116,6 +129,13 @@
       <br><br>
       <button id="btn-next" class="btn" style="text-align:center" onclick="restartOrAdvance()">Continuar</button>
       <p class="small-note" id="result-note"></p>
+      <aside id="cintillo-estetoscopio" class="cintillo" style="display:none" aria-label="Recomendación de la Academia">
+        <div class="cintillo-tag">🩺 Equipo del tripulante</div>
+        <div class="cintillo-title">Estetoscopio Littmann Classic III Negro arcoíris 5870</div>
+        <div>Para escuchar el S1 y el S2 como acabas de practicar: diafragma para los sonidos agudos, campana para los graves. <span class="cintillo-price">$2,564 MXN</span> en la tienda oficial de Littmann en Mercado Libre (precio al 22 de diciembre de 2026; puede variar).</div>
+        <a class="cintillo-link" href="https://meli.la/2NoywqX" target="_blank" rel="noopener sponsored">Verlo en Mercado Libre ↗</a>
+        <div class="cintillo-note">Enlace de afiliado: si compras, apoyas la Academia sin costo extra para ti.</div>
+      </aside>
       <div id="practice-share" style="display:none; text-align:left; margin-top:15px">
         <div class="dialogue">¿Quieres compartir tu banco de preguntas con otros jugadores? Se comparten solo las preguntas, nunca el texto de tu capítulo. Ponle un <b>tema general</b> para clasificarlo: el capítulo 3 de un libro no es el mismo que el de otro.</div>
         <label class="small-note" for="bank-topic" style="display:block; text-align:left">Tema general</label>
@@ -1178,6 +1198,9 @@
           : '<span class="badge review">PRÁCTICA COMPLETADA 📖<br><small>Vuelve a leer tu capítulo y repite la práctica</small></span>';
       document.getElementById("btn-next").innerText = "Volver al cuartel general";
       document.getElementById("result-note").innerText = "Modo práctica: no suma experiencia ni cambia tu rango.";
+      // Cintillo contextual: solo tras practicar auscultación cardíaca.
+      document.getElementById("cintillo-estetoscopio").style.display =
+        currentPracticeTopic === "Corazón — Auscultación cardíaca" ? "block" : "none";
     }
 
     function showScreen(id) {
@@ -1607,6 +1630,7 @@
     function showResults() {
       showScreen("screen-results");
       document.getElementById("practice-share").style.display = "none";
+      document.getElementById("cintillo-estetoscopio").style.display = "none";
       const resultText = document.getElementById("result-text");
       const badgeStatus = document.getElementById("badge-status");
       const nextButton = document.getElementById("btn-next");
