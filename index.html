@@ -86,6 +86,11 @@
     }
     .cintillo a.cintillo-link:hover { background: #6fffe9; }
     .cintillo .cintillo-note { color: #b8c2d8; font-size: 12px; margin-top: 8px; }
+    .equipo-tripulante { margin-top: 22px; text-align: left; }
+    .equipo-tripulante h2 { font-size: 18px; margin: 0 0 4px; }
+    .equipo-tripulante .equipo-intro { color: #b8c2d8; font-size: 14px; margin: 0; line-height: 1.45; }
+    .equipo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .equipo-grid .cintillo { margin-top: 12px; }
   </style>
 </head>
 <body>
@@ -108,6 +113,21 @@
       <p class="small-note" id="mission3-note"></p>
       <button id="btn-mission4" class="btn" style="text-align:center; display:none" onclick="startMission4Brief()">🫁 Misión 4: Los pulmones</button>
       <p class="small-note" id="mission4-note"></p>
+      <!-- EQUIPO DEL TRIPULANTE: uniforme de la Academia (enlaces de afiliado) -->
+      <div class="equipo-tripulante" aria-label="Equipo del tripulante">
+        <h2>🥼 Equipo del tripulante</h2>
+        <p class="equipo-intro">El uniforme de la Academia: vístete como tripulante antes de despegar.</p>
+        <div class="equipo-grid">
+          <aside class="cintillo equipo-card" aria-label="Pijama quirúrgico para hombres">
+            <div class="cintillo-tag">Uniforme de la Academia</div>
+            <div class="cintillo-title">Pijama quirúrgico para hombres</div>
+            <div>Ropa de trabajo médica, tallas XS a XX. <span class="cintillo-price">$218 MXN</span> con Mycity Uniforms (MercadoLíder Platinum) en Mercado Libre (precio al 22 de diciembre de 2026; puede variar).</div>
+            <a class="cintillo-link" href="https://meli.la/15G41wH" target="_blank" rel="noopener sponsored">Verlo en Mercado Libre ↗</a>
+            <div class="cintillo-note">Enlace de afiliado: si compras, apoyas la Academia sin costo extra para ti.</div>
+          </aside>
+          <!-- Futuras tarjetas del uniforme (bata, pijama mujer) van aquí como hermanas de .equipo-card -->
+        </div>
+      </div>
     </section>
 
     <!-- PANTALLA 2: PREGUNTAS -->
